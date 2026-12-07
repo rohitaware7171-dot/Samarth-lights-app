@@ -1,3 +1,4 @@
+
 name: Samarth Lights APK
 
 on:
@@ -21,11 +22,18 @@ jobs:
         run: |
           unzip SamarthLightsAndroidProject.zip -d android-project
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Build APK
         run: |
-          chmod +x $(find android-project -name gradlew | head -1)
-          cd $(dirname $(find android-project -name gradlew | head -1))
-          ./gradlew assembleDebug
+          PROJECT_DIR=$(find android-project -name settings.gradle -printf '%h\n' | head -1)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Android project folder not found"
+            exit 1
+          fi
+          cd "$PROJECT_DIR"
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
